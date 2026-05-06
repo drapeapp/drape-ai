@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sketch Studio — Drape</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0a0a0a;
+  color: white;
+  font-family: Arial;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+h2 {
+  color: #aaa;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+button, input {
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+canvas {
+  background: white;
+  border-radius: 12px;
+  touch-action: none;
+}
+
+.container {
+  background: #111;
+  padding: 15px;
+  border-radius: 14px;
+  border: 1px solid #222;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Sketch Studio</h2>
+
+<div class="container">
+
+<div class="toolbar">
+  <input type="color" id="color" value="#000000">
+  <input type="range" id="size" min="1" max="20" value="4">
+
+  <button onclick="clearCanvas()">Clear</button>
+  <button onclick="saveSketch()">Save</button>
+  <button onclick="sendToGenerator()">Send to AI</button>
+</div>
+
+<canvas id="canvas" width="320" height="450"></canvas>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+
+function start(e){
+  drawing = true;
+  draw(e);
+}
+
+function end(){
+  drawing = false;
+  ctx.beginPath();
+}
+
+function draw(e){
+  if(!drawing) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+  ctx.lineWidth = document.getElementById("size").value;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = document.getElementById("color").value;
+
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+}
+
+canvas.addEventListener("mousedown", start);
+canvas.addEventListener("mouseup", end);
+canvas.addEventListener("mousemove", draw);
+
+canvas.addEventListener("touchstart", start);
+canvas.addEventListener("touchend", end);
+canvas.addEventListener("touchmove", draw);
+
+function clearCanvas(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+function saveSketch(){
+  const data = canvas.toDataURL();
+
+  let gallery = JSON.parse(localStorage.getItem("gallery") || "[]");
+
+  gallery.push({
+    url: data,
+    prompt: "Sketch design"
+  });
+
+  localStorage.setItem("gallery", JSON.stringify(gallery));
+
+  alert("Sketch saved to gallery!");
+}
+
+function sendToGenerator(){
+  const data = canvas.toDataURL();
+
+  localStorage.setItem("generatedOutfit", data);
+
+  window.location.href = "tryon.html";
+}
+
+</script>
+
+</body>
+</html>
